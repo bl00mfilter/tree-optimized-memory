@@ -900,16 +900,16 @@ struct _info *getinfo(const char *name, char *path)
     full->fields.mtime = lst.st_mtime;
   } else {
     /* Only directories can be renamed by --condense. */
-    size_t len = strlen(name) + 1;
-    if (len > (size_t)-1 - sizeof(*ent)) {
+    size_t name_len = strlen(name) + 1;
+    if (name_len > (size_t)-1 - sizeof(*ent)) {
       fprintf(stderr,"tree: virtual memory exhausted.\n");
       exit(1);
     }
-    ent = xmalloc(sizeof(*ent) + len);
+    ent = xmalloc(sizeof(*ent) + name_len);
     memset(ent, 0, sizeof(*ent));
     ent->inline_name = true;
     ent->name = (char *)(ent + 1);
-    memcpy(ent->name, name, len);
+    memcpy(ent->name, name, name_len);
   }
   ent->mode = lst.st_mode;
   ent->size = lst.st_size;
@@ -1006,7 +1006,16 @@ struct _info **read_dir(char *dir, ssize_t *n, int infotop)
 	for(i = 0; com->desc[i] != NULL; i++) info->comment[i] = scopy(com->desc[i]);
 	info->comment[i] = NULL;
       }
-      if (p == (ne-1)) dl = (struct _info **)xrealloc(dl,sizeof(struct _info *) * (ne += MINC));
+      /* Reserve the terminating NULL. Grow by at least 20, then by 25%. */
+      if (p == ne-1) {
+        size_t add = ne/4 > MINC ? ne/4 : MINC;
+        if (add > (size_t)-1 / sizeof(*dl) - ne) {
+          fprintf(stderr,"tree: virtual memory exhausted.\n");
+          exit(1);
+        }
+        ne += add;
+        dl = xrealloc(dl, sizeof(*dl) * ne);
+      }
       dl[p++] = info;
     }
   }
