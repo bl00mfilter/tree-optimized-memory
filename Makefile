@@ -25,7 +25,6 @@ benchmark-compare: build datasets
 	python3 benchmarks/scripts/control.py
 	python3 tests/large.py
 benchmark-report:
-	python3 benchmarks/scripts/diagrams.py
 	python3 benchmarks/plot_results.py
 verify:
 	bash tests/verify.sh
