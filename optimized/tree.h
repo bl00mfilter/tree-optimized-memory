@@ -116,6 +116,7 @@ struct _info {
   bool isfifo;
   bool isexe;
   bool orphan;
+  bool inline_name;
 #ifdef __linux__
   bool hasacl;
   char *secontext;

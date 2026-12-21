@@ -889,6 +889,7 @@ struct _info *getinfo(const char *name, char *path)
     ent = &full->entry;
     memset(ent, 0, sizeof(*ent));
     ent->meta = &full->fields;
+    ent->name = scopy(name);
     full->fields.uid = lst.st_uid;
     full->fields.gid = lst.st_gid;
     full->fields.dev = st.st_dev;
@@ -898,10 +899,18 @@ struct _info *getinfo(const char *name, char *path)
     full->fields.ctime = lst.st_ctime;
     full->fields.mtime = lst.st_mtime;
   } else {
-    ent = xmalloc(sizeof(*ent));
+    /* Only directories can be renamed by --condense. */
+    size_t len = strlen(name) + 1;
+    if (len > (size_t)-1 - sizeof(*ent)) {
+      fprintf(stderr,"tree: virtual memory exhausted.\n");
+      exit(1);
+    }
+    ent = xmalloc(sizeof(*ent) + len);
     memset(ent, 0, sizeof(*ent));
+    ent->inline_name = true;
+    ent->name = (char *)(ent + 1);
+    memcpy(ent->name, name, len);
   }
-  ent->name = scopy(name);
   ent->mode = lst.st_mode;
   ent->size = lst.st_size;
 
@@ -947,7 +956,7 @@ void free_dir(struct _info **d)
   int i;
 
   for(i=0;d[i];i++) {
-    free(d[i]->name);
+    if (!d[i]->inline_name) free(d[i]->name);
     if (d[i]->lnk) free(d[i]->lnk);
     if (d[i]->comment) {
       for(int j=0; d[i]->comment[j] != NULL; j++) free(d[i]->comment[j]);
