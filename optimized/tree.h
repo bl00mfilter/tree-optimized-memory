@@ -99,6 +99,15 @@ struct Flags {
   int flimit, compress_indent;
 };
 
+/* Only directories, long listings and time sorts need these fields. */
+struct file_meta {
+  uid_t uid;
+  gid_t gid;
+  time_t ctime, mtime;
+  dev_t dev, ldev;
+  ino_t inode, linode;
+};
+
 struct _info {
   char *name;
   char *lnk;
@@ -112,12 +121,8 @@ struct _info {
   char *secontext;
 #endif
   mode_t mode, lnkmode;
-  uid_t uid;
-  gid_t gid;
   off_t size;
-  time_t atime, ctime, mtime;
-  dev_t dev, ldev;
-  ino_t inode, linode;
+  const struct file_meta *meta;
   #ifdef __EMX__
   long attr;
   #endif
@@ -126,6 +131,12 @@ struct _info {
   size_t condensed;
   char **comment;
   struct _info **child, *next, *tchild;
+};
+
+/* The first member is the address passed to free_dir(). */
+struct full_info {
+  struct _info entry;
+  struct file_meta fields;
 };
 
 /* color.c */

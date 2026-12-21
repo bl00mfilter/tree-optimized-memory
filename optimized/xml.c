@@ -63,20 +63,20 @@ void xml_indent(int maxlevel)
 void xml_fillinfo(struct _info *ent)
 {
   #ifdef __USE_FILE_OFFSET64
-  if (flag.inode) fprintf(outfile," inode=\"%lld\"",(long long)ent->inode);
+  if (flag.inode) fprintf(outfile," inode=\"%lld\"",(long long)ent->meta->inode);
   #else
-  if (flag.inode) fprintf(outfile," inode=\"%ld\"",(long int)ent->inode);
+  if (flag.inode) fprintf(outfile," inode=\"%ld\"",(long int)ent->meta->inode);
   #endif
-  if (flag.dev) fprintf(outfile, " dev=\"%d\"", (int)ent->dev);
+  if (flag.dev) fprintf(outfile, " dev=\"%d\"", (int)ent->meta->dev);
   #ifdef __EMX__
   if (flag.p) fprintf(outfile, " mode=\"%04o\" prot=\"%s\"",ent->attr, prot(ent->attr));
   #else
   if (flag.p) fprintf(outfile, " mode=\"%04o\" prot=\"%s\"", ent->mode & (S_IRWXU|S_IRWXG|S_IRWXO|S_ISUID|S_ISGID|S_ISVTX), prot(ent->mode));
   #endif
-  if (flag.u) fprintf(outfile, " user=\"%s\"", uidtoname(ent->uid));
-  if (flag.g) fprintf(outfile, " group=\"%s\"", gidtoname(ent->gid));
+  if (flag.u) fprintf(outfile, " user=\"%s\"", uidtoname(ent->meta->uid));
+  if (flag.g) fprintf(outfile, " group=\"%s\"", gidtoname(ent->meta->gid));
   if (flag.s) fprintf(outfile, " size=\"%lld\"", (long long int)(ent->size));
-  if (flag.D) fprintf(outfile, " time=\"%s\"", do_date(flag.c? ent->ctime : ent->mtime));
+  if (flag.D) fprintf(outfile, " time=\"%s\"", do_date(flag.c? ent->meta->ctime : ent->meta->mtime));
 }
 
 void xml_intro(void)

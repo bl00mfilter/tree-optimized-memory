@@ -182,13 +182,13 @@ struct totals listdir(char *dirname, struct _info **dir, int lev, dev_t dev, boo
       if (flag.condense_singletons) tot.dirs += (*dir)->condensed;
 
       if (!hasfulltree) {
-	found = findino((*dir)->inode,(*dir)->dev);
+	found = findino((*dir)->meta->inode,(*dir)->meta->dev);
 	if (!found) {
-	  saveino((*dir)->inode, (*dir)->dev);
+	  saveino((*dir)->meta->inode, (*dir)->meta->dev);
 	}
       } else found = false;
 
-      if (!(flag.xdev && dev != (*dir)->dev) && (!(*dir)->lnk || ((*dir)->lnk && flag.l))) {
+      if (!(flag.xdev && dev != (*dir)->meta->dev) && (!(*dir)->lnk || ((*dir)->lnk && flag.l))) {
 	descend = 1;
 
 	// if ((*dir)->lnk) {

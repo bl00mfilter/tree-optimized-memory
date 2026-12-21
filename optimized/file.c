@@ -59,6 +59,8 @@ char *nextpc(char **p, int *tok)
 struct _info *newent(const char *name) {
   struct _info *n = xmalloc(sizeof(struct _info));
   memset(n,0,sizeof(struct _info));
+  static const struct file_meta empty;
+  n->meta = &empty;
   n->name = scopy(name);
   n->child = NULL;
   n->tchild = n->next = NULL;

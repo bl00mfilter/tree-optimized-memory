@@ -882,29 +882,28 @@ struct _info *getinfo(const char *name, char *path)
 /*    if (pattern && ((lst.st_mode & S_IFMT) == S_IFLNK) && !lflag) continue; */
 #endif
 
-  ent = (struct _info *)xmalloc(sizeof(struct _info));
-  memset(ent, 0, sizeof(struct _info));
-
+  /* Keep the original stat snapshot. Never stat again while sorting. */
+  if (isdir || flag.inode || flag.dev || flag.u || flag.g || flag.D ||
+      basesort == mtimesort || basesort == ctimesort) {
+    struct full_info *full = xmalloc(sizeof(*full));
+    ent = &full->entry;
+    memset(ent, 0, sizeof(*ent));
+    ent->meta = &full->fields;
+    full->fields.uid = lst.st_uid;
+    full->fields.gid = lst.st_gid;
+    full->fields.dev = st.st_dev;
+    full->fields.inode = st.st_ino;
+    full->fields.ldev = lst.st_dev;
+    full->fields.linode = lst.st_ino;
+    full->fields.ctime = lst.st_ctime;
+    full->fields.mtime = lst.st_mtime;
+  } else {
+    ent = xmalloc(sizeof(*ent));
+    memset(ent, 0, sizeof(*ent));
+  }
   ent->name = scopy(name);
-  /* We should just incorporate struct stat into _info, and eliminate this unnecessary copying.
-   * Made sense long ago when we had fewer options and didn't need half of stat.
-   */
-  ent->mode   = lst.st_mode;
-  ent->uid    = lst.st_uid;
-  ent->gid    = lst.st_gid;
-  ent->size   = lst.st_size;
-  ent->dev    = st.st_dev;
-  ent->inode  = st.st_ino;
-  ent->ldev   = lst.st_dev;
-  ent->linode = lst.st_ino;
-  ent->lnk    = NULL;
-  ent->orphan = false;
-  ent->err    = NULL;
-  ent->child  = NULL;
-
-  ent->atime  = lst.st_atime;
-  ent->ctime  = lst.st_ctime;
-  ent->mtime  = lst.st_mtime;
+  ent->mode = lst.st_mode;
+  ent->size = lst.st_size;
 
 #ifdef __EMX__
   ent->attr   = lst.st_attr;
@@ -1093,13 +1092,13 @@ struct _info **unix_getfulltree(char *d, u_long lev, dev_t dev, off_t *size, cha
   }
 
   while (*dir) {
-    if ((*dir)->isdir && !(flag.xdev && dev != (*dir)->dev)) {
+    if ((*dir)->isdir && !(flag.xdev && dev != (*dir)->meta->dev)) {
       if ((*dir)->lnk) {
 	if (flag.l) {
-	  if (findino((*dir)->inode,(*dir)->dev)) {
+	  if (findino((*dir)->meta->inode,(*dir)->meta->dev)) {
 	    (*dir)->err = scopy("recursive, not followed");
 	  } else {
-	    saveino((*dir)->inode, (*dir)->dev);
+	    saveino((*dir)->meta->inode, (*dir)->meta->dev);
 	    if (*(*dir)->lnk == '/')
 	      (*dir)->child = unix_getfulltree((*dir)->lnk,lev+1,dev,&((*dir)->size),&((*dir)->err));
 	    else {
@@ -1116,7 +1115,7 @@ struct _info **unix_getfulltree(char *d, u_long lev, dev_t dev, off_t *size, cha
 	if (flag.f && !strcmp(d,"/")) sprintf(path,"%s%s",d,(*dir)->name);
 	else sprintf(path,"%s/%s",d,(*dir)->name);
 
-        saveino((*dir)->inode, (*dir)->dev);
+        saveino((*dir)->meta->inode, (*dir)->meta->dev);
 	(*dir)->child = unix_getfulltree(path,lev+1,dev,&((*dir)->size),&((*dir)->err));
 
         if (flag.condense_singletons) {
@@ -1201,11 +1200,11 @@ int mtimesort(struct _info **a, struct _info **b)
 {
   int v;
 
-  if ((*a)->mtime == (*b)->mtime) {
+  if ((*a)->meta->mtime == (*b)->meta->mtime) {
     v = strcoll((*a)->name,(*b)->name);
     return flag.reverse? -v : v;
   }
-  v =  (*a)->mtime == (*b)->mtime? 0 : ((*a)->mtime < (*b)->mtime ? -1 : 1);
+  v =  (*a)->meta->mtime == (*b)->meta->mtime? 0 : ((*a)->meta->mtime < (*b)->meta->mtime ? -1 : 1);
   return flag.reverse? -v : v;
 }
 
@@ -1213,11 +1212,11 @@ int ctimesort(struct _info **a, struct _info **b)
 {
   int v;
 
-  if ((*a)->ctime == (*b)->ctime) {
+  if ((*a)->meta->ctime == (*b)->meta->ctime) {
     v = strcoll((*a)->name,(*b)->name);
     return flag.reverse? -v : v;
   }
-  v = (*a)->ctime == (*b)->ctime? 0 : ((*a)->ctime < (*b)->ctime? -1 : 1);
+  v = (*a)->meta->ctime == (*b)->meta->ctime? 0 : ((*a)->meta->ctime < (*b)->meta->ctime? -1 : 1);
   return flag.reverse? -v : v;
 }
 
@@ -1512,19 +1511,21 @@ char Ftype(mode_t mode)
 struct _info *stat2info(const struct stat *st)
 {
   static struct _info info;
+  static struct file_meta fields;
 
-  info.linode = st->st_ino;
-  info.ldev = st->st_dev;
+  info.meta = &fields;
+
+  fields.linode = st->st_ino;
+  fields.ldev = st->st_dev;
 #ifdef __EMX__
   info.attr = st->st_attr
 #endif
   info.mode = st->st_mode;
-  info.uid = st->st_uid;
-  info.gid = st->st_gid;
+  fields.uid = st->st_uid;
+  fields.gid = st->st_gid;
   info.size = st->st_size;
-  info.atime = st->st_atime;
-  info.ctime = st->st_ctime;
-  info.mtime = st->st_mtime;
+  fields.ctime = st->st_ctime;
+  fields.mtime = st->st_mtime;
 
   info.isdir  = ((st->st_mode & S_IFMT) == S_IFDIR);
   info.issok  = ((st->st_mode & S_IFMT) == S_IFSOCK);
@@ -1542,11 +1543,11 @@ char *fillinfo(char *buf, const struct _info *ent)
   if (!ent) return buf;
 
   #ifdef __USE_FILE_OFFSET64
-  if (flag.inode) n += sprintf(buf," %7lld",(long long)ent->linode);
+  if (flag.inode) n += sprintf(buf," %7lld",(long long)ent->meta->linode);
   #else
-  if (flag.inode) n += sprintf(buf," %7ld",(long int)ent->linode);
+  if (flag.inode) n += sprintf(buf," %7ld",(long int)ent->meta->linode);
   #endif
-  if (flag.dev) n += sprintf(buf+n, " %3d", (int)ent->ldev);
+  if (flag.dev) n += sprintf(buf+n, " %3d", (int)ent->meta->ldev);
   #ifdef __EMX__
   if (flag.p) n += sprintf(buf+n, " %s",prot(ent->attr));
   #else
@@ -1555,10 +1556,10 @@ char *fillinfo(char *buf, const struct _info *ent)
   #ifdef __linux__
   if (flag.acl) n += sprintf(buf+n, "%c", ent->hasacl? '+' : ' ');
   #endif
-  if (flag.u) n += sprintf(buf+n, " %-8.32s", uidtoname(ent->uid));
-  if (flag.g) n += sprintf(buf+n, " %-8.32s", gidtoname(ent->gid));
+  if (flag.u) n += sprintf(buf+n, " %-8.32s", uidtoname(ent->meta->uid));
+  if (flag.g) n += sprintf(buf+n, " %-8.32s", gidtoname(ent->meta->gid));
   if (flag.s) n += psize(buf+n,ent->size);
-  if (flag.D) n += sprintf(buf+n, " %s", do_date(flag.c? ent->ctime : ent->mtime));
+  if (flag.D) n += sprintf(buf+n, " %s", do_date(flag.c? ent->meta->ctime : ent->meta->mtime));
   #ifdef __linux__
   if (flag.selinux) n += sprintf(buf+n, " %s", ent->secontext);
   #endif
