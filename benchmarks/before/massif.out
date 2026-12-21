@@ -1,0 +1,893 @@
+desc: --time-unit=ms --peak-inaccuracy=0 --massif-out-file=benchmarks/before/massif.out
+cmd: original/tree /dev/shm/tree-lab/w10000
+time_unit: ms
+#-----------
+snapshot=0
+#-----------
+time=0
+mem_heap_B=0
+mem_heap_extra_B=0
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=1
+#-----------
+time=2361
+mem_heap_B=16384
+mem_heap_extra_B=8
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=2
+#-----------
+time=2372
+mem_heap_B=16624
+mem_heap_extra_B=16
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=3
+#-----------
+time=2378
+mem_heap_B=53849
+mem_heap_extra_B=79
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=4
+#-----------
+time=2385
+mem_heap_B=110900
+mem_heap_extra_B=10844
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=5
+#-----------
+time=2393
+mem_heap_B=199680
+mem_heap_extra_B=28880
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=6
+#-----------
+time=2400
+mem_heap_B=265855
+mem_heap_extra_B=42273
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=7
+#-----------
+time=2410
+mem_heap_B=266023
+mem_heap_extra_B=42289
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=8
+#-----------
+time=2410
+mem_heap_B=267890
+mem_heap_extra_B=42702
+mem_stacks_B=0
+heap_tree=detailed
+n3: 267890 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n6: 226354 0x1177E8: xmalloc (util.c:83)
+  n1: 182952 0x115490: getinfo (tree.c:885)
+   n1: 182952 0x1159B5: read_dir (tree.c:993)
+    n1: 182952 0x11463C: emit_tree (list.c:93)
+     n0: 182952 0x10D954: main (tree.c:624)
+  n1: 18513 0x1154D2: getinfo (tree.c:888)
+   n1: 18513 0x1159B5: read_dir (tree.c:993)
+    n1: 18513 0x11463C: emit_tree (list.c:93)
+     n0: 18513 0x10D954: main (tree.c:624)
+  n0: 16384 0x10D5B6: main (tree.c:128)
+  n1: 4120 0x115BD2: read_dir (tree.c:976)
+   n1: 4120 0x11463C: emit_tree (list.c:93)
+    n0: 4120 0x10D954: main (tree.c:624)
+  n1: 4096 0x1157C4: getinfo (tree.c:855)
+   n1: 4096 0x1159B5: read_dir (tree.c:993)
+    n1: 4096 0x11463C: emit_tree (list.c:93)
+     n0: 4096 0x10D954: main (tree.c:624)
+  n0: 289 in 4 places, all below massif's threshold (1.00%)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+ n1: 8720 0x117828: xrealloc (util.c:93)
+  n1: 8720 0x115BAC: read_dir (tree.c:1001)
+   n1: 8720 0x11463C: emit_tree (list.c:93)
+    n0: 8720 0x10D954: main (tree.c:624)
+#-----------
+snapshot=9
+#-----------
+time=2429
+mem_heap_B=268058
+mem_heap_extra_B=42718
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=10
+#-----------
+time=2435
+mem_heap_B=310695
+mem_heap_extra_B=51321
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=11
+#-----------
+time=2463
+mem_heap_B=310863
+mem_heap_extra_B=51337
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=12
+#-----------
+time=2471
+mem_heap_B=459040
+mem_heap_extra_B=81360
+mem_stacks_B=0
+heap_tree=detailed
+n3: 459040 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n4: 409504 0x1177E8: xmalloc (util.c:83)
+  n1: 349272 0x115490: getinfo (tree.c:885)
+   n1: 349272 0x1159B5: read_dir (tree.c:993)
+    n1: 349272 0x11463C: emit_tree (list.c:93)
+     n0: 349272 0x10D954: main (tree.c:624)
+  n1: 35343 0x1154D2: getinfo (tree.c:888)
+   n1: 35343 0x1159B5: read_dir (tree.c:993)
+    n1: 35343 0x11463C: emit_tree (list.c:93)
+     n0: 35343 0x10D954: main (tree.c:624)
+  n0: 16384 0x10D5B6: main (tree.c:128)
+  n0: 8505 in 6 places, all below massif's threshold (1.00%)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+ n1: 16720 0x117828: xrealloc (util.c:93)
+  n1: 16720 0x115BAC: read_dir (tree.c:1001)
+   n1: 16720 0x11463C: emit_tree (list.c:93)
+    n0: 16720 0x10D954: main (tree.c:624)
+#-----------
+snapshot=13
+#-----------
+time=2479
+mem_heap_B=650728
+mem_heap_extra_B=120112
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=14
+#-----------
+time=2487
+mem_heap_B=777225
+mem_heap_extra_B=145735
+mem_stacks_B=0
+heap_tree=detailed
+n3: 777225 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n4: 714569 0x1177E8: xmalloc (util.c:83)
+  n1: 626304 0x115490: getinfo (tree.c:885)
+   n1: 626304 0x1159B5: read_dir (tree.c:993)
+    n1: 626304 0x11463C: emit_tree (list.c:93)
+     n0: 626304 0x10D954: main (tree.c:624)
+  n1: 63376 0x1154D2: getinfo (tree.c:888)
+   n1: 63376 0x1159B5: read_dir (tree.c:993)
+    n1: 63376 0x11463C: emit_tree (list.c:93)
+     n0: 63376 0x10D954: main (tree.c:624)
+  n0: 16384 0x10D5B6: main (tree.c:128)
+  n0: 8505 in 6 places, all below massif's threshold (1.00%)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+ n1: 29840 0x117828: xrealloc (util.c:93)
+  n1: 29840 0x115BAC: read_dir (tree.c:1001)
+   n1: 29840 0x11463C: emit_tree (list.c:93)
+    n0: 29840 0x10D954: main (tree.c:624)
+#-----------
+snapshot=15
+#-----------
+time=2495
+mem_heap_B=895035
+mem_heap_extra_B=169525
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=16
+#-----------
+time=2503
+mem_heap_B=1036198
+mem_heap_extra_B=198066
+mem_stacks_B=0
+heap_tree=detailed
+n3: 1036198 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n4: 962822 0x1177E8: xmalloc (util.c:83)
+  n1: 851760 0x115490: getinfo (tree.c:885)
+   n1: 851760 0x1159B5: read_dir (tree.c:993)
+    n1: 851760 0x11463C: emit_tree (list.c:93)
+     n0: 851760 0x10D954: main (tree.c:624)
+  n1: 86173 0x1154D2: getinfo (tree.c:888)
+   n1: 86173 0x1159B5: read_dir (tree.c:993)
+    n1: 86173 0x11463C: emit_tree (list.c:93)
+     n0: 86173 0x10D954: main (tree.c:624)
+  n0: 16384 0x10D5B6: main (tree.c:128)
+  n0: 8505 in 6 places, all below massif's threshold (1.00%)
+ n1: 40560 0x117828: xrealloc (util.c:93)
+  n1: 40560 0x115BAC: read_dir (tree.c:1001)
+   n1: 40560 0x11463C: emit_tree (list.c:93)
+    n0: 40560 0x10D954: main (tree.c:624)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+#-----------
+snapshot=17
+#-----------
+time=2507
+mem_heap_B=1127190
+mem_heap_extra_B=216474
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=18
+#-----------
+time=2513
+mem_heap_B=1215045
+mem_heap_extra_B=234219
+mem_stacks_B=0
+heap_tree=detailed
+n3: 1215045 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n4: 1134149 0x1177E8: xmalloc (util.c:83)
+  n1: 1007328 0x115490: getinfo (tree.c:885)
+   n1: 1007328 0x1159B5: read_dir (tree.c:993)
+    n1: 1007328 0x11463C: emit_tree (list.c:93)
+     n0: 1007328 0x10D954: main (tree.c:624)
+  n1: 101932 0x1154D2: getinfo (tree.c:888)
+   n1: 101932 0x1159B5: read_dir (tree.c:993)
+    n1: 101932 0x11463C: emit_tree (list.c:93)
+     n0: 101932 0x10D954: main (tree.c:624)
+  n0: 16384 0x10D5B6: main (tree.c:128)
+  n0: 8505 in 6 places, all below massif's threshold (1.00%)
+ n1: 48080 0x117828: xrealloc (util.c:93)
+  n1: 48080 0x115BAC: read_dir (tree.c:1001)
+   n1: 48080 0x11463C: emit_tree (list.c:93)
+    n0: 48080 0x10D954: main (tree.c:624)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+#-----------
+snapshot=19
+#-----------
+time=2521
+mem_heap_B=1215213
+mem_heap_extra_B=234235
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=20
+#-----------
+time=2526
+mem_heap_B=1309165
+mem_heap_extra_B=253267
+mem_stacks_B=0
+heap_tree=detailed
+n3: 1309165 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n4: 1224429 0x1177E8: xmalloc (util.c:83)
+  n1: 1089312 0x115490: getinfo (tree.c:885)
+   n1: 1089312 0x1159B5: read_dir (tree.c:993)
+    n1: 1089312 0x11463C: emit_tree (list.c:93)
+     n0: 1089312 0x10D954: main (tree.c:624)
+  n1: 110228 0x1154D2: getinfo (tree.c:888)
+   n1: 110228 0x1159B5: read_dir (tree.c:993)
+    n1: 110228 0x11463C: emit_tree (list.c:93)
+     n0: 110228 0x10D954: main (tree.c:624)
+  n0: 16384 0x10D5B6: main (tree.c:128)
+  n0: 8505 in 6 places, all below massif's threshold (1.00%)
+ n1: 51920 0x117828: xrealloc (util.c:93)
+  n1: 51920 0x115BAC: read_dir (tree.c:1001)
+   n1: 51920 0x11463C: emit_tree (list.c:93)
+    n0: 51920 0x10D954: main (tree.c:624)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+#-----------
+snapshot=21
+#-----------
+time=2531
+mem_heap_B=1370370
+mem_heap_extra_B=265630
+mem_stacks_B=0
+heap_tree=detailed
+n3: 1370370 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n4: 1283074 0x1177E8: xmalloc (util.c:83)
+  n1: 1142568 0x115490: getinfo (tree.c:885)
+   n1: 1142568 0x1159B5: read_dir (tree.c:993)
+    n1: 1142568 0x11463C: emit_tree (list.c:93)
+     n0: 1142568 0x10D954: main (tree.c:624)
+  n1: 115617 0x1154D2: getinfo (tree.c:888)
+   n1: 115617 0x1159B5: read_dir (tree.c:993)
+    n1: 115617 0x11463C: emit_tree (list.c:93)
+     n0: 115617 0x10D954: main (tree.c:624)
+  n0: 16384 0x10D5B6: main (tree.c:128)
+  n0: 8505 in 6 places, all below massif's threshold (1.00%)
+ n1: 54480 0x117828: xrealloc (util.c:93)
+  n1: 54480 0x115BAC: read_dir (tree.c:1001)
+   n1: 54480 0x11463C: emit_tree (list.c:93)
+    n0: 54480 0x10D954: main (tree.c:624)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+#-----------
+snapshot=22
+#-----------
+time=2537
+mem_heap_B=1459873
+mem_heap_extra_B=283703
+mem_stacks_B=0
+heap_tree=detailed
+n3: 1459873 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n3: 1368897 0x1177E8: xmalloc (util.c:83)
+  n1: 1220520 0x115490: getinfo (tree.c:885)
+   n1: 1220520 0x1159B5: read_dir (tree.c:993)
+    n1: 1220520 0x11463C: emit_tree (list.c:93)
+     n0: 1220520 0x10D954: main (tree.c:624)
+  n1: 123488 0x1154D2: getinfo (tree.c:888)
+   n1: 123488 0x1159B5: read_dir (tree.c:993)
+    n1: 123488 0x11463C: emit_tree (list.c:93)
+     n0: 123488 0x10D954: main (tree.c:624)
+  n0: 24889 in 7 places, all below massif's threshold (1.00%)
+ n1: 58160 0x117828: xrealloc (util.c:93)
+  n1: 58160 0x115BAC: read_dir (tree.c:1001)
+   n1: 58160 0x11463C: emit_tree (list.c:93)
+    n0: 58160 0x10D954: main (tree.c:624)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+#-----------
+snapshot=23
+#-----------
+time=2543
+mem_heap_B=1572755
+mem_heap_extra_B=306541
+mem_stacks_B=0
+heap_tree=detailed
+n3: 1572755 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n3: 1477139 0x1177E8: xmalloc (util.c:83)
+  n1: 1318800 0x115490: getinfo (tree.c:885)
+   n1: 1318800 0x1159B5: read_dir (tree.c:993)
+    n1: 1318800 0x11463C: emit_tree (list.c:93)
+     n0: 1318800 0x10D954: main (tree.c:624)
+  n1: 133450 0x1154D2: getinfo (tree.c:888)
+   n1: 133450 0x1159B5: read_dir (tree.c:993)
+    n1: 133450 0x11463C: emit_tree (list.c:93)
+     n0: 133450 0x10D954: main (tree.c:624)
+  n0: 24889 in 7 places, all below massif's threshold (1.00%)
+ n1: 62800 0x117828: xrealloc (util.c:93)
+  n1: 62800 0x115BAC: read_dir (tree.c:1001)
+   n1: 62800 0x11463C: emit_tree (list.c:93)
+    n0: 62800 0x10D954: main (tree.c:624)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+#-----------
+snapshot=24
+#-----------
+time=2546
+mem_heap_B=1624575
+mem_heap_extra_B=316993
+mem_stacks_B=0
+heap_tree=detailed
+n3: 1624575 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n3: 1526719 0x1177E8: xmalloc (util.c:83)
+  n1: 1363824 0x115490: getinfo (tree.c:885)
+   n1: 1363824 0x1159B5: read_dir (tree.c:993)
+    n1: 1363824 0x11463C: emit_tree (list.c:93)
+     n0: 1363824 0x10D954: main (tree.c:624)
+  n1: 138006 0x1154D2: getinfo (tree.c:888)
+   n1: 138006 0x1159B5: read_dir (tree.c:993)
+    n1: 138006 0x11463C: emit_tree (list.c:93)
+     n0: 138006 0x10D954: main (tree.c:624)
+  n0: 24889 in 7 places, all below massif's threshold (1.00%)
+ n1: 65040 0x117828: xrealloc (util.c:93)
+  n1: 65040 0x115BAC: read_dir (tree.c:1001)
+   n1: 65040 0x11463C: emit_tree (list.c:93)
+    n0: 65040 0x10D954: main (tree.c:624)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+#-----------
+snapshot=25
+#-----------
+time=2551
+mem_heap_B=1732840
+mem_heap_extra_B=338872
+mem_stacks_B=0
+heap_tree=detailed
+n3: 1732840 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n3: 1630504 0x1177E8: xmalloc (util.c:83)
+  n1: 1458072 0x115490: getinfo (tree.c:885)
+   n1: 1458072 0x1159B5: read_dir (tree.c:993)
+    n1: 1458072 0x11463C: emit_tree (list.c:93)
+     n0: 1458072 0x10D954: main (tree.c:624)
+  n1: 147543 0x1154D2: getinfo (tree.c:888)
+   n1: 147543 0x1159B5: read_dir (tree.c:993)
+    n1: 147543 0x11463C: emit_tree (list.c:93)
+     n0: 147543 0x10D954: main (tree.c:624)
+  n0: 24889 in 7 places, all below massif's threshold (1.00%)
+ n1: 69520 0x117828: xrealloc (util.c:93)
+  n1: 69520 0x115BAC: read_dir (tree.c:1001)
+   n1: 69520 0x11463C: emit_tree (list.c:93)
+    n0: 69520 0x10D954: main (tree.c:624)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+#-----------
+snapshot=26
+#-----------
+time=2559
+mem_heap_B=1733008
+mem_heap_extra_B=338888
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=27
+#-----------
+time=2565
+mem_heap_B=1850490
+mem_heap_extra_B=362662
+mem_stacks_B=0
+heap_tree=detailed
+n3: 1850490 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n3: 1743354 0x1177E8: xmalloc (util.c:83)
+  n1: 1560552 0x115490: getinfo (tree.c:885)
+   n1: 1560552 0x1159B5: read_dir (tree.c:993)
+    n1: 1560552 0x11463C: emit_tree (list.c:93)
+     n0: 1560552 0x10D954: main (tree.c:624)
+  n1: 157913 0x1154D2: getinfo (tree.c:888)
+   n1: 157913 0x1159B5: read_dir (tree.c:993)
+    n1: 157913 0x11463C: emit_tree (list.c:93)
+     n0: 157913 0x10D954: main (tree.c:624)
+  n0: 24889 in 7 places, all below massif's threshold (1.00%)
+ n1: 74320 0x117828: xrealloc (util.c:93)
+  n1: 74320 0x115BAC: read_dir (tree.c:1001)
+   n1: 74320 0x11463C: emit_tree (list.c:93)
+    n0: 74320 0x10D954: main (tree.c:624)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+#-----------
+snapshot=28
+#-----------
+time=2571
+mem_heap_B=1944753
+mem_heap_extra_B=381687
+mem_stacks_B=0
+heap_tree=detailed
+n3: 1944753 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n3: 1833617 0x1177E8: xmalloc (util.c:83)
+  n1: 1642536 0x115490: getinfo (tree.c:885)
+   n1: 1642536 0x1159B5: read_dir (tree.c:993)
+    n1: 1642536 0x11463C: emit_tree (list.c:93)
+     n0: 1642536 0x10D954: main (tree.c:624)
+  n1: 166192 0x1154D2: getinfo (tree.c:888)
+   n1: 166192 0x1159B5: read_dir (tree.c:993)
+    n1: 166192 0x11463C: emit_tree (list.c:93)
+     n0: 166192 0x10D954: main (tree.c:624)
+  n0: 24889 in 7 places, all below massif's threshold (1.00%)
+ n1: 78320 0x117828: xrealloc (util.c:93)
+  n1: 78320 0x115BAC: read_dir (tree.c:1001)
+   n1: 78320 0x11463C: emit_tree (list.c:93)
+    n0: 78320 0x10D954: main (tree.c:624)
+ n1: 32816 0x494F584: __alloc_dir (opendir.c:115)
+  n1: 32816 0x494F5FE: opendir_tail (opendir.c:63)
+   n1: 32816 0x1158B4: read_dir (tree.c:980)
+    n1: 32816 0x11463C: emit_tree (list.c:93)
+     n0: 32816 0x10D954: main (tree.c:624)
+#-----------
+snapshot=29
+#-----------
+time=2576
+mem_heap_B=1959065
+mem_heap_extra_B=390407
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=30
+#-----------
+time=2580
+mem_heap_B=2039065
+mem_heap_extra_B=390415
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=31
+#-----------
+time=2612
+mem_heap_B=2039065
+mem_heap_extra_B=390415
+mem_stacks_B=0
+heap_tree=peak
+n4: 2039065 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n3: 1874889 0x1177E8: xmalloc (util.c:83)
+  n1: 1680000 0x115490: getinfo (tree.c:885)
+   n1: 1680000 0x1159B5: read_dir (tree.c:993)
+    n1: 1680000 0x11463C: emit_tree (list.c:93)
+     n0: 1680000 0x10D954: main (tree.c:624)
+  n1: 170000 0x1154D2: getinfo (tree.c:888)
+   n1: 170000 0x1159B5: read_dir (tree.c:993)
+    n1: 170000 0x11463C: emit_tree (list.c:93)
+     n0: 170000 0x10D954: main (tree.c:624)
+  n0: 24889 in 7 places, all below massif's threshold (1.00%)
+ n1: 80080 0x117828: xrealloc (util.c:93)
+  n1: 80080 0x115BAC: read_dir (tree.c:1001)
+   n1: 80080 0x11463C: emit_tree (list.c:93)
+    n0: 80080 0x10D954: main (tree.c:624)
+ n1: 80000 0x48B7A56: qsort_r (qsort.c:361)
+  n1: 80000 0x113B3C: listdir (list.c:159)
+   n1: 80000 0x1144FC: emit_tree (list.c:114)
+    n0: 80000 0x10D954: main (tree.c:624)
+ n0: 4096 in 2 places, all below massif's threshold (1.00%)
+#-----------
+snapshot=32
+#-----------
+time=2612
+mem_heap_B=1959348
+mem_heap_extra_B=390420
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=33
+#-----------
+time=2650
+mem_heap_B=1959065
+mem_heap_extra_B=390407
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=34
+#-----------
+time=2657
+mem_heap_B=1778673
+mem_heap_extra_B=352279
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=35
+#-----------
+time=2663
+mem_heap_B=1778505
+mem_heap_extra_B=352263
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=36
+#-----------
+time=2668
+mem_heap_B=1590545
+mem_heap_extra_B=312639
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=37
+#-----------
+time=2673
+mem_heap_B=1419420
+mem_heap_extra_B=276516
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=38
+#-----------
+time=2678
+mem_heap_B=1248295
+mem_heap_extra_B=240425
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=39
+#-----------
+time=2682
+mem_heap_B=1174295
+mem_heap_extra_B=224825
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=40
+#-----------
+time=2688
+mem_heap_B=1095670
+mem_heap_extra_B=208250
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=41
+#-----------
+time=2694
+mem_heap_B=966170
+mem_heap_extra_B=180934
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=42
+#-----------
+time=2700
+mem_heap_B=822795
+mem_heap_extra_B=150693
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=43
+#-----------
+time=2707
+mem_heap_B=711795
+mem_heap_extra_B=127277
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=44
+#-----------
+time=2714
+mem_heap_B=531420
+mem_heap_extra_B=89204
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=45
+#-----------
+time=2721
+mem_heap_B=318670
+mem_heap_extra_B=44322
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=46
+#-----------
+time=2723
+mem_heap_B=246133
+mem_heap_extra_B=29011
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=47
+#-----------
+time=2737
+mem_heap_B=245965
+mem_heap_extra_B=28995
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=48
+#-----------
+time=2742
+mem_heap_B=178070
+mem_heap_extra_B=14650
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=49
+#-----------
+time=2747
+mem_heap_B=110545
+mem_heap_extra_B=399
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=50
+#-----------
+time=2747
+mem_heap_B=110528
+mem_heap_extra_B=376
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=51
+#-----------
+time=2747
+mem_heap_B=110360
+mem_heap_extra_B=360
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=52
+#-----------
+time=2747
+mem_heap_B=110343
+mem_heap_extra_B=337
+mem_stacks_B=0
+heap_tree=detailed
+n4: 110343 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 80080 0x117828: xrealloc (util.c:93)
+  n1: 80080 0x115BAC: read_dir (tree.c:1001)
+   n1: 80080 0x11463C: emit_tree (list.c:93)
+    n0: 80080 0x10D954: main (tree.c:624)
+ n5: 26167 0x1177E8: xmalloc (util.c:83)
+  n0: 16384 0x10D5B6: main (tree.c:128)
+  n1: 4120 0x115BD2: read_dir (tree.c:976)
+   n1: 4120 0x11463C: emit_tree (list.c:93)
+    n0: 4120 0x10D954: main (tree.c:624)
+  n1: 4096 0x1157C4: getinfo (tree.c:855)
+   n1: 4096 0x1159B5: read_dir (tree.c:993)
+    n1: 4096 0x11463C: emit_tree (list.c:93)
+     n0: 4096 0x10D954: main (tree.c:624)
+  n1: 1176 0x115490: getinfo (tree.c:885)
+   n1: 1176 0x1159B5: read_dir (tree.c:993)
+    n1: 1176 0x11463C: emit_tree (list.c:93)
+     n0: 1176 0x10D954: main (tree.c:624)
+  n0: 391 in 6 places, all below massif's threshold (1.00%)
+ n1: 4096 0x48F09B2: _IO_file_doallocate (filedoalloc.c:101)
+  n1: 4096 0x48FF708: _IO_doallocbuf (genops.c:373)
+   n1: 4096 0x48FF708: _IO_doallocbuf (genops.c:368)
+    n1: 4096 0x48FD877: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:748)
+     n1: 4096 0x1168F2: printit (tree.c:1474)
+      n1: 4096 0x1171C7: unix_printfile (unix.c:82)
+       n1: 4096 0x1144AD: emit_tree (list.c:98)
+        n0: 4096 0x10D954: main (tree.c:624)
+ n0: 0 in 2 places, all below massif's threshold (1.00%)
+#-----------
+snapshot=53
+#-----------
+time=2747
+mem_heap_B=110175
+mem_heap_extra_B=321
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=54
+#-----------
+time=2747
+mem_heap_B=110158
+mem_heap_extra_B=298
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=55
+#-----------
+time=2747
+mem_heap_B=109990
+mem_heap_extra_B=282
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=56
+#-----------
+time=2747
+mem_heap_B=109973
+mem_heap_extra_B=259
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=57
+#-----------
+time=2747
+mem_heap_B=109805
+mem_heap_extra_B=243
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=58
+#-----------
+time=2747
+mem_heap_B=109788
+mem_heap_extra_B=220
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=59
+#-----------
+time=2747
+mem_heap_B=109620
+mem_heap_extra_B=204
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=60
+#-----------
+time=2747
+mem_heap_B=109603
+mem_heap_extra_B=181
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=61
+#-----------
+time=2747
+mem_heap_B=109435
+mem_heap_extra_B=165
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=62
+#-----------
+time=2747
+mem_heap_B=109418
+mem_heap_extra_B=142
+mem_stacks_B=0
+heap_tree=detailed
+n4: 109418 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 80080 0x117828: xrealloc (util.c:93)
+  n1: 80080 0x115BAC: read_dir (tree.c:1001)
+   n1: 80080 0x11463C: emit_tree (list.c:93)
+    n0: 80080 0x10D954: main (tree.c:624)
+ n4: 25242 0x1177E8: xmalloc (util.c:83)
+  n0: 16384 0x10D5B6: main (tree.c:128)
+  n1: 4120 0x115BD2: read_dir (tree.c:976)
+   n1: 4120 0x11463C: emit_tree (list.c:93)
+    n0: 4120 0x10D954: main (tree.c:624)
+  n1: 4096 0x1157C4: getinfo (tree.c:855)
+   n1: 4096 0x1159B5: read_dir (tree.c:993)
+    n1: 4096 0x11463C: emit_tree (list.c:93)
+     n0: 4096 0x10D954: main (tree.c:624)
+  n0: 642 in 7 places, all below massif's threshold (1.00%)
+ n1: 4096 0x48F09B2: _IO_file_doallocate (filedoalloc.c:101)
+  n1: 4096 0x48FF708: _IO_doallocbuf (genops.c:373)
+   n1: 4096 0x48FF708: _IO_doallocbuf (genops.c:368)
+    n1: 4096 0x48FD877: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:748)
+     n1: 4096 0x1168F2: printit (tree.c:1474)
+      n1: 4096 0x1171C7: unix_printfile (unix.c:82)
+       n1: 4096 0x1144AD: emit_tree (list.c:98)
+        n0: 4096 0x10D954: main (tree.c:624)
+ n0: 0 in 2 places, all below massif's threshold (1.00%)
+#-----------
+snapshot=63
+#-----------
+time=2747
+mem_heap_B=109250
+mem_heap_extra_B=126
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=64
+#-----------
+time=2747
+mem_heap_B=109233
+mem_heap_extra_B=103
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=65
+#-----------
+time=2747
+mem_heap_B=109065
+mem_heap_extra_B=87
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=66
+#-----------
+time=2748
+mem_heap_B=28985
+mem_heap_extra_B=79
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=67
+#-----------
+time=2781
+mem_heap_B=24889
+mem_heap_extra_B=71
+mem_stacks_B=0
+heap_tree=empty
