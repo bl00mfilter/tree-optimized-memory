@@ -16,3 +16,10 @@ for mode in '' '-J' '--du' '--prune' '-U'; do
  "$tmp/src/tree" $mode "$root" >/dev/null 2>>"$d/sanitize.log"
  echo "OK $mode w10000" >>"$d/sanitize.log"
 done
+extra=()
+if [[ $v == optimized ]]; then extra=(-DFULL); fi
+gcc -I"$v" "${extra[@]}" profiling/layout.c -o "$tmp/layout"
+"$tmp/layout" > "$d/layout.txt"
+if [[ -x /usr/bin/time ]]; then
+ /usr/bin/time -v "$v/tree" "${TREE_WIDE:-/dev/shm/tree-lab}/w100000" >/dev/null 2>"$d/time.log"
+fi

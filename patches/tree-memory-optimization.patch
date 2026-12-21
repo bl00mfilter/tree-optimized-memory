@@ -1,0 +1,406 @@
+diff --git a/file.c b/file.c
+index 6e2e7fa..924ab6e 100644
+--- a/file.c
++++ b/file.c
+@@ -59,6 +59,8 @@ char *nextpc(char **p, int *tok)
+ struct _info *newent(const char *name) {
+   struct _info *n = xmalloc(sizeof(struct _info));
+   memset(n,0,sizeof(struct _info));
++  static const struct file_meta empty;
++  n->meta = &empty;
+   n->name = scopy(name);
+   n->child = NULL;
+   n->tchild = n->next = NULL;
+diff --git a/json.c b/json.c
+index 64a3479..b0aaa91 100644
+--- a/json.c
++++ b/json.c
+@@ -71,18 +71,18 @@ void json_indent(int maxlevel)
+ void json_fillinfo(struct _info *ent)
+ {
+   #ifdef __USE_FILE_OFFSET64
+-  if (flag.inode) fprintf(outfile,",\"inode\":%lld",(long long)ent->inode);
++  if (flag.inode) fprintf(outfile,",\"inode\":%lld",(long long)ent->meta->inode);
+   #else
+-  if (flag.inode) fprintf(outfile,",\"inode\":%ld",(long int)ent->inode);
++  if (flag.inode) fprintf(outfile,",\"inode\":%ld",(long int)ent->meta->inode);
+   #endif
+-  if (flag.dev) fprintf(outfile, ",\"dev\":%d", (int)ent->dev);
++  if (flag.dev) fprintf(outfile, ",\"dev\":%d", (int)ent->meta->dev);
+   #ifdef __EMX__
+   if (flag.p) fprintf(outfile, ",\"mode\":\"%04o\",\"prot\":\"%s\"",ent->attr, prot(ent->attr));
+   #else
+   if (flag.p) fprintf(outfile, ",\"mode\":\"%04o\",\"prot\":\"%s\"", ent->mode & (S_IRWXU|S_IRWXG|S_IRWXO|S_ISUID|S_ISGID|S_ISVTX), prot(ent->mode));
+   #endif
+-  if (flag.u) fprintf(outfile, ",\"user\":\"%s\"", uidtoname(ent->uid));
+-  if (flag.g) fprintf(outfile, ",\"group\":\"%s\"", gidtoname(ent->gid));
++  if (flag.u) fprintf(outfile, ",\"user\":\"%s\"", uidtoname(ent->meta->uid));
++  if (flag.g) fprintf(outfile, ",\"group\":\"%s\"", gidtoname(ent->meta->gid));
+   if (flag.s) {
+     if (flag.h || flag.si) {
+       char nbuf[64];
+@@ -93,7 +93,7 @@ void json_fillinfo(struct _info *ent)
+     } else
+       fprintf(outfile, ",\"size\":%lld", (long long int)ent->size);
+   }
+-  if (flag.D) fprintf(outfile, ",\"time\":\"%s\"", do_date(flag.c? ent->ctime : ent->mtime));
++  if (flag.D) fprintf(outfile, ",\"time\":\"%s\"", do_date(flag.c? ent->meta->ctime : ent->meta->mtime));
+ }
+ 
+ 
+diff --git a/list.c b/list.c
+index ffac94b..3be30df 100644
+--- a/list.c
++++ b/list.c
+@@ -182,13 +182,13 @@ struct totals listdir(char *dirname, struct _info **dir, int lev, dev_t dev, boo
+       if (flag.condense_singletons) tot.dirs += (*dir)->condensed;
+ 
+       if (!hasfulltree) {
+-	found = findino((*dir)->inode,(*dir)->dev);
++	found = findino((*dir)->meta->inode,(*dir)->meta->dev);
+ 	if (!found) {
+-	  saveino((*dir)->inode, (*dir)->dev);
++	  saveino((*dir)->meta->inode, (*dir)->meta->dev);
+ 	}
+       } else found = false;
+ 
+-      if (!(flag.xdev && dev != (*dir)->dev) && (!(*dir)->lnk || ((*dir)->lnk && flag.l))) {
++      if (!(flag.xdev && dev != (*dir)->meta->dev) && (!(*dir)->lnk || ((*dir)->lnk && flag.l))) {
+ 	descend = 1;
+ 
+ 	// if ((*dir)->lnk) {
+diff --git a/tree.c b/tree.c
+index 47c077f..6308914 100644
+--- a/tree.c
++++ b/tree.c
+@@ -622,6 +622,8 @@ int main(int argc, char **argv)
+   needfulltree = flag.du || flag.prune || flag.matchdirs || flag.fromfile || flag.condense_singletons;
+ 
+   emit_tree(dirname, needfulltree);
++  for(i=0; dirname[i]; i++) free(dirname[i]);
++  free(dirname);
+ 
+   if (outfilename != NULL) fclose(outfile);
+ 
+@@ -882,29 +884,37 @@ struct _info *getinfo(const char *name, char *path)
+ /*    if (pattern && ((lst.st_mode & S_IFMT) == S_IFLNK) && !lflag) continue; */
+ #endif
+ 
+-  ent = (struct _info *)xmalloc(sizeof(struct _info));
+-  memset(ent, 0, sizeof(struct _info));
+-
+-  ent->name = scopy(name);
+-  /* We should just incorporate struct stat into _info, and eliminate this unnecessary copying.
+-   * Made sense long ago when we had fewer options and didn't need half of stat.
+-   */
+-  ent->mode   = lst.st_mode;
+-  ent->uid    = lst.st_uid;
+-  ent->gid    = lst.st_gid;
+-  ent->size   = lst.st_size;
+-  ent->dev    = st.st_dev;
+-  ent->inode  = st.st_ino;
+-  ent->ldev   = lst.st_dev;
+-  ent->linode = lst.st_ino;
+-  ent->lnk    = NULL;
+-  ent->orphan = false;
+-  ent->err    = NULL;
+-  ent->child  = NULL;
+-
+-  ent->atime  = lst.st_atime;
+-  ent->ctime  = lst.st_ctime;
+-  ent->mtime  = lst.st_mtime;
++  /* Keep the original stat snapshot. Never stat again while sorting. */
++  if (isdir || flag.inode || flag.dev || flag.u || flag.g || flag.D ||
++      basesort == mtimesort || basesort == ctimesort) {
++    struct full_info *full = xmalloc(sizeof(*full));
++    ent = &full->entry;
++    memset(ent, 0, sizeof(*ent));
++    ent->meta = &full->fields;
++    ent->name = scopy(name);
++    full->fields.uid = lst.st_uid;
++    full->fields.gid = lst.st_gid;
++    full->fields.dev = st.st_dev;
++    full->fields.inode = st.st_ino;
++    full->fields.ldev = lst.st_dev;
++    full->fields.linode = lst.st_ino;
++    full->fields.ctime = lst.st_ctime;
++    full->fields.mtime = lst.st_mtime;
++  } else {
++    /* Only directories can be renamed by --condense. */
++    size_t name_len = strlen(name) + 1;
++    if (name_len > (size_t)-1 - sizeof(*ent)) {
++      fprintf(stderr,"tree: virtual memory exhausted.\n");
++      exit(1);
++    }
++    ent = xmalloc(sizeof(*ent) + name_len);
++    memset(ent, 0, sizeof(*ent));
++    ent->inline_name = true;
++    ent->name = (char *)(ent + 1);
++    memcpy(ent->name, name, name_len);
++  }
++  ent->mode = lst.st_mode;
++  ent->size = lst.st_size;
+ 
+ #ifdef __EMX__
+   ent->attr   = lst.st_attr;
+@@ -943,21 +953,22 @@ struct _info *getinfo(const char *name, char *path)
+   return ent;
+ }
+ 
+-void free_dir(struct _info **d)
++static void free_entry(struct _info *entry)
+ {
+-  int i;
+-
+-  for(i=0;d[i];i++) {
+-    free(d[i]->name);
+-    if (d[i]->lnk) free(d[i]->lnk);
+-    if (d[i]->comment) {
+-      for(int j=0; d[i]->comment[j] != NULL; j++) free(d[i]->comment[j]);
+-    }
+-    if (d[i]->err) free(d[i]->err);
+-    // d[i]->selinux is a hashed string -- do not free.
+-    // d[i]->tag is a pointer to a string constant -- do not free.
+-    free(d[i]);
++  if (!entry->inline_name) free(entry->name);
++  if (entry->lnk) free(entry->lnk);
++  if (entry->comment) {
++    for(int j=0; entry->comment[j]; j++) free(entry->comment[j]);
++    free(entry->comment);
+   }
++  if (entry->err) free(entry->err);
++  /* secontext is interned and tag is constant. Children belong to the walk. */
++  free(entry);
++}
++
++void free_dir(struct _info **d)
++{
++  for(size_t i=0; d[i]; i++) free_entry(d[i]);
+   free(d);
+ }
+ 
+@@ -998,7 +1009,16 @@ struct _info **read_dir(char *dir, ssize_t *n, int infotop)
+ 	for(i = 0; com->desc[i] != NULL; i++) info->comment[i] = scopy(com->desc[i]);
+ 	info->comment[i] = NULL;
+       }
+-      if (p == (ne-1)) dl = (struct _info **)xrealloc(dl,sizeof(struct _info *) * (ne += MINC));
++      /* Reserve the terminating NULL. Grow by at least 20, then by 25%. */
++      if (p == ne-1) {
++        size_t add = ne/4 > MINC ? ne/4 : MINC;
++        if (add > (size_t)-1 / sizeof(*dl) - ne) {
++          fprintf(stderr,"tree: virtual memory exhausted.\n");
++          exit(1);
++        }
++        ne += add;
++        dl = xrealloc(dl, sizeof(*dl) * ne);
++      }
+       dl[p++] = info;
+     }
+   }
+@@ -1093,13 +1113,13 @@ struct _info **unix_getfulltree(char *d, u_long lev, dev_t dev, off_t *size, cha
+   }
+ 
+   while (*dir) {
+-    if ((*dir)->isdir && !(flag.xdev && dev != (*dir)->dev)) {
++    if ((*dir)->isdir && !(flag.xdev && dev != (*dir)->meta->dev)) {
+       if ((*dir)->lnk) {
+ 	if (flag.l) {
+-	  if (findino((*dir)->inode,(*dir)->dev)) {
++	  if (findino((*dir)->meta->inode,(*dir)->meta->dev)) {
+ 	    (*dir)->err = scopy("recursive, not followed");
+ 	  } else {
+-	    saveino((*dir)->inode, (*dir)->dev);
++	    saveino((*dir)->meta->inode, (*dir)->meta->dev);
+ 	    if (*(*dir)->lnk == '/')
+ 	      (*dir)->child = unix_getfulltree((*dir)->lnk,lev+1,dev,&((*dir)->size),&((*dir)->err));
+ 	    else {
+@@ -1116,7 +1136,7 @@ struct _info **unix_getfulltree(char *d, u_long lev, dev_t dev, off_t *size, cha
+ 	if (flag.f && !strcmp(d,"/")) sprintf(path,"%s%s",d,(*dir)->name);
+ 	else sprintf(path,"%s/%s",d,(*dir)->name);
+ 
+-        saveino((*dir)->inode, (*dir)->dev);
++        saveino((*dir)->meta->inode, (*dir)->meta->dev);
+ 	(*dir)->child = unix_getfulltree(path,lev+1,dev,&((*dir)->size),&((*dir)->err));
+ 
+         if (flag.condense_singletons) {
+@@ -1137,9 +1157,7 @@ struct _info **unix_getfulltree(char *d, u_long lev, dev_t dev, off_t *size, cha
+ 	xp = *dir;
+ 	for(p=dir;*p;p++) *p = *(p+1);
+ 	n--;
+-	free(xp->name);
+-	if (xp->lnk) free(xp->lnk);
+-	free(xp);
++	free_entry(xp);
+ 	continue;
+       }
+     }
+@@ -1201,11 +1219,11 @@ int mtimesort(struct _info **a, struct _info **b)
+ {
+   int v;
+ 
+-  if ((*a)->mtime == (*b)->mtime) {
++  if ((*a)->meta->mtime == (*b)->meta->mtime) {
+     v = strcoll((*a)->name,(*b)->name);
+     return flag.reverse? -v : v;
+   }
+-  v =  (*a)->mtime == (*b)->mtime? 0 : ((*a)->mtime < (*b)->mtime ? -1 : 1);
++  v =  (*a)->meta->mtime == (*b)->meta->mtime? 0 : ((*a)->meta->mtime < (*b)->meta->mtime ? -1 : 1);
+   return flag.reverse? -v : v;
+ }
+ 
+@@ -1213,11 +1231,11 @@ int ctimesort(struct _info **a, struct _info **b)
+ {
+   int v;
+ 
+-  if ((*a)->ctime == (*b)->ctime) {
++  if ((*a)->meta->ctime == (*b)->meta->ctime) {
+     v = strcoll((*a)->name,(*b)->name);
+     return flag.reverse? -v : v;
+   }
+-  v = (*a)->ctime == (*b)->ctime? 0 : ((*a)->ctime < (*b)->ctime? -1 : 1);
++  v = (*a)->meta->ctime == (*b)->meta->ctime? 0 : ((*a)->meta->ctime < (*b)->meta->ctime? -1 : 1);
+   return flag.reverse? -v : v;
+ }
+ 
+@@ -1512,19 +1530,21 @@ char Ftype(mode_t mode)
+ struct _info *stat2info(const struct stat *st)
+ {
+   static struct _info info;
++  static struct file_meta fields;
++
++  info.meta = &fields;
+ 
+-  info.linode = st->st_ino;
+-  info.ldev = st->st_dev;
++  fields.linode = st->st_ino;
++  fields.ldev = st->st_dev;
+ #ifdef __EMX__
+   info.attr = st->st_attr
+ #endif
+   info.mode = st->st_mode;
+-  info.uid = st->st_uid;
+-  info.gid = st->st_gid;
++  fields.uid = st->st_uid;
++  fields.gid = st->st_gid;
+   info.size = st->st_size;
+-  info.atime = st->st_atime;
+-  info.ctime = st->st_ctime;
+-  info.mtime = st->st_mtime;
++  fields.ctime = st->st_ctime;
++  fields.mtime = st->st_mtime;
+ 
+   info.isdir  = ((st->st_mode & S_IFMT) == S_IFDIR);
+   info.issok  = ((st->st_mode & S_IFMT) == S_IFSOCK);
+@@ -1542,11 +1562,11 @@ char *fillinfo(char *buf, const struct _info *ent)
+   if (!ent) return buf;
+ 
+   #ifdef __USE_FILE_OFFSET64
+-  if (flag.inode) n += sprintf(buf," %7lld",(long long)ent->linode);
++  if (flag.inode) n += sprintf(buf," %7lld",(long long)ent->meta->linode);
+   #else
+-  if (flag.inode) n += sprintf(buf," %7ld",(long int)ent->linode);
++  if (flag.inode) n += sprintf(buf," %7ld",(long int)ent->meta->linode);
+   #endif
+-  if (flag.dev) n += sprintf(buf+n, " %3d", (int)ent->ldev);
++  if (flag.dev) n += sprintf(buf+n, " %3d", (int)ent->meta->ldev);
+   #ifdef __EMX__
+   if (flag.p) n += sprintf(buf+n, " %s",prot(ent->attr));
+   #else
+@@ -1555,10 +1575,10 @@ char *fillinfo(char *buf, const struct _info *ent)
+   #ifdef __linux__
+   if (flag.acl) n += sprintf(buf+n, "%c", ent->hasacl? '+' : ' ');
+   #endif
+-  if (flag.u) n += sprintf(buf+n, " %-8.32s", uidtoname(ent->uid));
+-  if (flag.g) n += sprintf(buf+n, " %-8.32s", gidtoname(ent->gid));
++  if (flag.u) n += sprintf(buf+n, " %-8.32s", uidtoname(ent->meta->uid));
++  if (flag.g) n += sprintf(buf+n, " %-8.32s", gidtoname(ent->meta->gid));
+   if (flag.s) n += psize(buf+n,ent->size);
+-  if (flag.D) n += sprintf(buf+n, " %s", do_date(flag.c? ent->ctime : ent->mtime));
++  if (flag.D) n += sprintf(buf+n, " %s", do_date(flag.c? ent->meta->ctime : ent->meta->mtime));
+   #ifdef __linux__
+   if (flag.selinux) n += sprintf(buf+n, " %s", ent->secontext);
+   #endif
+diff --git a/tree.h b/tree.h
+index 53087de..3df6ef4 100644
+--- a/tree.h
++++ b/tree.h
+@@ -99,6 +99,15 @@ struct Flags {
+   int flimit, compress_indent;
+ };
+ 
++/* Only directories, long listings and time sorts need these fields. */
++struct file_meta {
++  uid_t uid;
++  gid_t gid;
++  time_t ctime, mtime;
++  dev_t dev, ldev;
++  ino_t inode, linode;
++};
++
+ struct _info {
+   char *name;
+   char *lnk;
+@@ -107,17 +116,14 @@ struct _info {
+   bool isfifo;
+   bool isexe;
+   bool orphan;
++  bool inline_name;
+ #ifdef __linux__
+   bool hasacl;
+   char *secontext;
+ #endif
+   mode_t mode, lnkmode;
+-  uid_t uid;
+-  gid_t gid;
+   off_t size;
+-  time_t atime, ctime, mtime;
+-  dev_t dev, ldev;
+-  ino_t inode, linode;
++  const struct file_meta *meta;
+   #ifdef __EMX__
+   long attr;
+   #endif
+@@ -128,6 +134,12 @@ struct _info {
+   struct _info **child, *next, *tchild;
+ };
+ 
++/* The first member is the address passed to free_dir(). */
++struct full_info {
++  struct _info entry;
++  struct file_meta fields;
++};
++
+ /* color.c */
+ struct extensions {
+   char *ext;
+diff --git a/xml.c b/xml.c
+index 2be9e0c..381ef7a 100644
+--- a/xml.c
++++ b/xml.c
+@@ -63,20 +63,20 @@ void xml_indent(int maxlevel)
+ void xml_fillinfo(struct _info *ent)
+ {
+   #ifdef __USE_FILE_OFFSET64
+-  if (flag.inode) fprintf(outfile," inode=\"%lld\"",(long long)ent->inode);
++  if (flag.inode) fprintf(outfile," inode=\"%lld\"",(long long)ent->meta->inode);
+   #else
+-  if (flag.inode) fprintf(outfile," inode=\"%ld\"",(long int)ent->inode);
++  if (flag.inode) fprintf(outfile," inode=\"%ld\"",(long int)ent->meta->inode);
+   #endif
+-  if (flag.dev) fprintf(outfile, " dev=\"%d\"", (int)ent->dev);
++  if (flag.dev) fprintf(outfile, " dev=\"%d\"", (int)ent->meta->dev);
+   #ifdef __EMX__
+   if (flag.p) fprintf(outfile, " mode=\"%04o\" prot=\"%s\"",ent->attr, prot(ent->attr));
+   #else
+   if (flag.p) fprintf(outfile, " mode=\"%04o\" prot=\"%s\"", ent->mode & (S_IRWXU|S_IRWXG|S_IRWXO|S_ISUID|S_ISGID|S_ISVTX), prot(ent->mode));
+   #endif
+-  if (flag.u) fprintf(outfile, " user=\"%s\"", uidtoname(ent->uid));
+-  if (flag.g) fprintf(outfile, " group=\"%s\"", gidtoname(ent->gid));
++  if (flag.u) fprintf(outfile, " user=\"%s\"", uidtoname(ent->meta->uid));
++  if (flag.g) fprintf(outfile, " group=\"%s\"", gidtoname(ent->meta->gid));
+   if (flag.s) fprintf(outfile, " size=\"%lld\"", (long long int)(ent->size));
+-  if (flag.D) fprintf(outfile, " time=\"%s\"", do_date(flag.c? ent->ctime : ent->mtime));
++  if (flag.D) fprintf(outfile, " time=\"%s\"", do_date(flag.c? ent->meta->ctime : ent->meta->mtime));
+ }
+ 
+ void xml_intro(void)

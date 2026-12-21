@@ -1,0 +1,6 @@
+sizeof(_info)=112 align=8 name=0 mode=32 size=40 child=88
+meta=56 full=168
+requested=17 usable=24
+requested=112 usable=120
+requested=129 usable=136
+requested=168 usable=168

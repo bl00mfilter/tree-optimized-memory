@@ -7,7 +7,7 @@ def command(v,k,m):
     return [v+'/tree',*m.split(),str(root(k))]
 def run(job):
     k,m=job
-    vs={'before':['original'],'after':['optimized'],'comparison':['original','optimized']}[stage]
+    vs={'before':['original'],'after':['optimized'],'control':['original','optimized'],'comparison':['original','optimized']}[stage]
     rows=[]
     for i in range(-3,20):
         for j,v in enumerate(vs[::-1] if i%2 else vs):

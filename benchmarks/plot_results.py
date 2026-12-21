@@ -22,16 +22,17 @@ def stats(stage):
             x=d[metric];a=x.mean();err=x.std()*t.ppf(.975,len(x)-1)/np.sqrt(len(x))
             rows.append([*ids,metric,a,x.median(),x.min(),x.max(),x.std(),a-err,a+err])
     pd.DataFrame(rows,columns=key+'metric mean median min max sd low95 high95'.split()).to_csv(B/stage/'stats.csv',index=False)
-    if stage=='comparison':
+    if stage in ['comparison','control']:
         paired=data.pivot(index=['case','mode','run'],columns='version',values=data.columns[6:])
         diff=paired.xs('optimized',level=1,axis=1)-paired.xs('original',level=1,axis=1)
         gg=diff.groupby(level=[0,1])
         dd=gg.mean().stack().to_frame('delta')
         e=gg.std().stack()*t.ppf(.975,19)/np.sqrt(20)
         dd['low95']=dd.delta-e;dd['high95']=dd.delta+e
-        dd.to_csv(B/stage/'paired.csv')
+        dd.rename_axis(['case','mode','metric']).to_csv(B/stage/'paired.csv')
     return data
 for stage in stages:data=stats(stage)
+if not single and (B/'control'/'runs.csv').exists():stats('control')
 colors=['#bf363c','#128154']
 labels=['Оригинал','Оптимизация']
 def save(name,y,x='',legend=True):

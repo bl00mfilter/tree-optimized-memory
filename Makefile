@@ -19,10 +19,17 @@ benchmark-after: build datasets
 	python3 benchmarks/run_benchmarks.py after
 	python3 benchmarks/profile.py after
 	bash benchmarks/scripts/diagnose.sh optimized after
+	bash tests/sanitized.sh
 benchmark-compare: build datasets
 	python3 benchmarks/run_benchmarks.py comparison
+	python3 benchmarks/scripts/control.py
+	python3 tests/large.py
 benchmark-report:
+	python3 benchmarks/scripts/diagrams.py
 	python3 benchmarks/plot_results.py
 verify:
 	bash tests/verify.sh
-benchmark-all: test verify benchmark-before benchmark-after benchmark-compare benchmark-report
+benchmark-all: environment test verify benchmark-before benchmark-after benchmark-compare benchmark-report
+environment:
+	bash benchmarks/scripts/setup.sh
+.PHONY: environment
