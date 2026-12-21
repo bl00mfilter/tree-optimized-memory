@@ -622,6 +622,8 @@ int main(int argc, char **argv)
   needfulltree = flag.du || flag.prune || flag.matchdirs || flag.fromfile || flag.condense_singletons;
 
   emit_tree(dirname, needfulltree);
+  for(i=0; dirname[i]; i++) free(dirname[i]);
+  free(dirname);
 
   if (outfilename != NULL) fclose(outfile);
 
@@ -951,21 +953,22 @@ struct _info *getinfo(const char *name, char *path)
   return ent;
 }
 
+static void free_entry(struct _info *entry)
+{
+  if (!entry->inline_name) free(entry->name);
+  if (entry->lnk) free(entry->lnk);
+  if (entry->comment) {
+    for(int j=0; entry->comment[j]; j++) free(entry->comment[j]);
+    free(entry->comment);
+  }
+  if (entry->err) free(entry->err);
+  /* secontext is interned and tag is constant. Children belong to the walk. */
+  free(entry);
+}
+
 void free_dir(struct _info **d)
 {
-  int i;
-
-  for(i=0;d[i];i++) {
-    if (!d[i]->inline_name) free(d[i]->name);
-    if (d[i]->lnk) free(d[i]->lnk);
-    if (d[i]->comment) {
-      for(int j=0; d[i]->comment[j] != NULL; j++) free(d[i]->comment[j]);
-    }
-    if (d[i]->err) free(d[i]->err);
-    // d[i]->selinux is a hashed string -- do not free.
-    // d[i]->tag is a pointer to a string constant -- do not free.
-    free(d[i]);
-  }
+  for(size_t i=0; d[i]; i++) free_entry(d[i]);
   free(d);
 }
 
@@ -1154,9 +1157,7 @@ struct _info **unix_getfulltree(char *d, u_long lev, dev_t dev, off_t *size, cha
 	xp = *dir;
 	for(p=dir;*p;p++) *p = *(p+1);
 	n--;
-	free(xp->name);
-	if (xp->lnk) free(xp->lnk);
-	free(xp);
+	free_entry(xp);
 	continue;
       }
     }
